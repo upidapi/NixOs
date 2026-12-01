@@ -19,12 +19,17 @@ in {
     supportedFilesystems.zfs = lib.mkForce false;
   };
 
+  # NOTE: not needed when using disko (I think)
   # swapDevices = [
   #   {
   #     device = "/swapfile";
   #     size = 64 * 1024; # 64 GB
   #   }
   # ];
+  # hibernate after 1h in suspend
+  systemd.sleep.settings.Sleep = {
+    HibernateDelaySec = "1h";
+  };
 
   # https://github.com/SeniorMatt/Matthew-s-NixOS
 

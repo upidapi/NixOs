@@ -30,13 +30,13 @@ in {
         firefox = enable;
         r2modman = enable;
         spotify = enable;
-        keepassxc = enable;
+        # keepassxc = enable;
         # vscode = enable; # broken
-        obsidian = enable;
-        ghidra = enable; # broken
+        # obsidian = enable;
+        # ghidra = enable; # broken
 
         free-cad = enable;
-        orca-slicer = enable;
+        # orca-slicer = enable;
         # ida = enable; # TODO: enable again
       };
 

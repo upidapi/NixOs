@@ -28,7 +28,7 @@ in {
   # ];
   # hibernate after 1h in suspend
   systemd.sleep.settings.Sleep = {
-    HibernateDelaySec = "1h";
+    HibernateDelaySec = "30m";
   };
 
   # https://github.com/SeniorMatt/Matthew-s-NixOS

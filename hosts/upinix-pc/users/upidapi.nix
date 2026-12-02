@@ -13,6 +13,7 @@ in {
 
     # desktop.hypridle.lock = false;
     desktop.hypridle.suspend = false;
+    apps.orca-slicer = enable;
 
     misc.vms = {
       enable = true;

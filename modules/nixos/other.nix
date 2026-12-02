@@ -35,13 +35,22 @@ in {
     ];
 
     nixpkgs.overlays = [
-      (_: prev: {
+      (final: prev: {
         # FIXME: probably unnecessary
-        openldap = prev.openldap.overrideAttrs {
-          doCheck = !prev.stdenv.hostPlatform.isi686;
-        };
+        # openldap = prev.openldap.overrideAttrs {
+        #   doCheck = !prev.stdenv.hostPlatform.isi686;
+        # };
         # FIXME: remove once merged https://github.com/NixOS/nixpkgs/pull/569719
-        inherit (inputs'.nixpkgs-stable.legacyPackages) contour;
+        # inherit (inputs'.nixpkgs-stable.legacyPackages) contour;
+        # FIXME: remove once fixed
+        open-bamboo-networking = prev.open-bamboo-networking.overrideAttrs (oldAttrs: {
+          buildInputs = (oldAttrs.buildInputs or []) ++ [final.cjson];
+          cmakeFlags =
+            (oldAttrs.cmakeFlags or [])
+            ++ [
+              "-DcJSON_DIR=${final.cjson}/lib/cmake/cJSON"
+            ];
+        });
       })
     ];
 

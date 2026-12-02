@@ -24,7 +24,7 @@
     # works
     # nixpkgs.url = "github:nixos/nixpkgs/ee930f9755f58096ac6e8ca94a1887e0534e2d81";
 
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
+    # nixpkgs-26-11.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-25-05.url = "github:nixos/nixpkgs/nixos-25.05";
 
     nixpkgs-necesse.url = "github:nixos/nixpkgs/6484f0bbd03376d57804bfef5db9cf8da2f1c45c";
@@ -142,6 +142,7 @@
     #   # inputs.nixpkgs.follows = "nixpkgs";
     # };
 
+    # FIXME: broken at nixpkgs HEAD
     open-bamboo-networking = {
       url = "git+https://codeberg.org/TomSievers/open-bamboo-networking-nixos.git?ref=develop";
       inputs.nixpkgs.follows = "nixpkgs";

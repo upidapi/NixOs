@@ -18,7 +18,7 @@ in {
 
   config = mkIf cfg.enable {
     programs.open-bamboo-networking = {
-      enable = true;
+      enable = false; # FIXME: broken
       target = "orca-slicer";
     };
 

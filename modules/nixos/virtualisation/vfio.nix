@@ -4,7 +4,8 @@
   config,
   ...
 }:
-with lib; let
+with lib;
+let
   cfg = config.modules.nixos.virtualisation.vfio;
   hardwareCfg = config.nixos.modules.hardware;
 in {

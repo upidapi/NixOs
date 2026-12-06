@@ -37,7 +37,7 @@ in {
 
         free-cad = enable;
         # orca-slicer = enable;
-        # ida = enable; # TODO: enable again
+        ida = enable; # TODO: enable again
       };
 
       games.roblox = enable;

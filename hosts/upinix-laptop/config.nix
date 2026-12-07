@@ -15,7 +15,9 @@ in {
 
   system.stateVersion = "23.11";
   boot = {
-    kernelPackages = pkgs.linuxPackages_latest;
+    # FIXME: remove once this merges: https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507
+    #  (probably)
+    kernelPackages = pkgs.linuxPackages_6_18;
     supportedFilesystems.zfs = lib.mkForce false;
   };
 
@@ -67,7 +69,6 @@ in {
   };
 
   powerManagement.powertop.enable = true;
-
   services = {
     # add deterministic symlink gpu(s)
     udev.extraRules = ''

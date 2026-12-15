@@ -149,20 +149,20 @@ for x = 0, 9 do
 	hl.bind( --
 		mainMod .. " + CTRL + " .. nb,
 		hl.dsp.window.move({ workspace = wn, follow = true }),
-		{ bypass = true }
+		{ dont_inhibit = true }
 	)
 
 	-- throw active to workspace n, (preserve workspace focus)
 	hl.bind( --
 		mainMod .. " + ALT + " .. nb,
 		hl.dsp.window.move({ workspace = wn, follow = false }),
-		{ bypass = true }
+		{ dont_inhibit = true  }
 	)
 
 	-- switch current workspace with workspace n
 	hl.bind( --
 		mainMod .. " + " .. nb,
 		hl.dsp.focus({ workspace = wn, on_current_monitor = true }),
-		{ bypass = true }
+		{ dont_inhibit = true }
 	)
 end

@@ -123,6 +123,7 @@
         python-pkgs:
           with python-pkgs; [
             pwntools
+            pexpect
 
             matplotlib
             scipy

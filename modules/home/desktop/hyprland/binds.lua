@@ -99,6 +99,7 @@ for key, disp in pairs({
 	["P"] = hl.dsp.exec_cmd("color-pick"),
 
 	["Escape"] = hl.dsp.exec_cmd("hyprlock --immediate --immediate-render"),
+	-- NOTE: maybe bypass this too
 	["C"] = hl.dsp.window.close(),
 	["M"] = hl.dsp.exit(),
 

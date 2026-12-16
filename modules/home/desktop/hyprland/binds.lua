@@ -19,8 +19,8 @@ local mainMod = "SUPER"
 --]]
 
 -- mouse binds
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, dont_inhibit = true })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, dont_inhibit = true })
 
 for key, cmd in pairs({
 	-- volume
@@ -46,9 +46,9 @@ for key, cmd in pairs({
 	["XF86AudioPrev"] = "previous",
 	["XF86AudioNext"] = "next",
 
-	-- this binds both play and pause to play-pause since my headphones 
-	-- alternates which one it sends if this is a problem (e.g you actually 
-	-- have and use two specific play/pause buttons) then you might want to 
+	-- this binds both play and pause to play-pause since my headphones
+	-- alternates which one it sends if this is a problem (e.g you actually
+	-- have and use two specific play/pause buttons) then you might want to
 	-- change this
 	["XF86AudioPlay"] = "play-pause",
 	["XF86AudioPause"] = "play-pause",
@@ -106,7 +106,7 @@ for key, disp in pairs({
 	["U"] = hl.dsp.window.float({ action = "toggle" }),
 	["I"] = hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }),
 }) do
-	hl.bind(mainMod .. " + " .. key, disp, { bypass = true })
+	hl.bind(mainMod .. " + " .. key, disp, { dont_inhibit = true })
 end
 
 -- hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("firefox"), { bypass = true })
@@ -157,7 +157,7 @@ for x = 0, 9 do
 	hl.bind( --
 		mainMod .. " + ALT + " .. nb,
 		hl.dsp.window.move({ workspace = wn, follow = false }),
-		{ dont_inhibit = true  }
+		{ dont_inhibit = true }
 	)
 
 	-- switch current workspace with workspace n

@@ -22,6 +22,8 @@ in {
     virtualisation.libvirt = {
       enable = true;
 
+      # allowedBridges = [ "virbr0" ];
+
       connections."qemu:///session" = {
         networks = [
           {

@@ -8,9 +8,13 @@
 }: let
   inherit (mlib) mkEnableOpt enable;
   inherit (lib) mkIf;
-  inherit (inputs) nixvirt;
   cfg = config.modules.nixos.virtualisation.qemu;
+  nlib = inputs.nixvirt.lib;
 in {
+  imports = [
+    inputs.nixvirt.nixosModules.default
+  ];
+
   options.modules.nixos.virtualisation.qemu =
     mkEnableOpt "enables the qemu for running vm(s)";
 
@@ -54,10 +58,71 @@ in {
 
     users.extraUsers.qemu-libvirtd.extraGroups = ["render" "video"];
 
+    # Prevents NixOS firewall from dropping DHCP/DNS/RDP traffic on virbr0
+    networking.firewall.trustedInterfaces = ["virbr0"];
+
+    # security.wrappers.qemu-bridge-helper = {
+    #   setuid = true;
+    #   owner = "root";
+    #   group = "root";
+    #   source = "${pkgs.qemu}/libexec/qemu-bridge-helper";
+    # };
+
+    # Allow the helper to attach to virbr0
+    environment.etc."qemu/bridge.conf".text = ''
+      allow virbr0
+    '';
+
+    security.sudo.extraRules = [
+      {
+        users = ["upidapi"];
+        commands = [
+          {
+            command = "${pkgs.iproute2}/bin/ip link set tap* master virbr0";
+            options = ["NOPASSWD"];
+          }
+        ];
+      }
+    ];
+
+    # i dont think this does anything
+    # prevent netowrk manager from removing tap interfaces to vm
+    # networking.networkmanager.unmanaged = [
+    #   "interface-name:virbr*"
+    #   "interface-name:tap*"
+    #   "interface-name:vnet*"
+    # ];
+    #
+    # services.udev.extraRules = ''
+    #   ACTION=="add", SUBSYSTEM=="net", KERNEL=="tap[0-9]*", RUN+="${pkgs.iproute2}/bin/ip link set %k master virbr0"
+    #   ACTION=="add", SUBSYSTEM=="net", KERNEL=="tap[0-9]*", RUN+="${pkgs.iproute2}/bin/ip link set %k up"
+    # '';
+
     # REF: https://github.com/Lillecarl/nixos/blob/ba287ceaf13ee9ceb940db6454838582959c5d3e/hosts/_shared/libvirt.nix#L25
     virtualisation = {
+      # System-level NAT bridge started automatically at boot
+      libvirt = {
+        enable = true;
+        swtpm.enable = true;
+
+        connections."qemu:///system".networks = [
+          {
+            active = true;
+            definition = nlib.network.writeXML (nlib.network.templates.bridge {
+              name = "default";
+              uuid = "c4acfd00-4597-41c7-a48e-e2302234fa89";
+              bridge_name = "virbr0";
+              subnet_byte = 74; # 192.168.74.0/24 with DHCP
+            });
+          }
+        ];
+      };
+
       libvirtd = {
         enable = true;
+
+        # allow qemu:///session vms to attach to virbr0 via qemu-bridge-helper
+        allowedBridges = ["virbr0"];
 
         qemu = {
           vhostUserPackages = [pkgs.virtiofsd];

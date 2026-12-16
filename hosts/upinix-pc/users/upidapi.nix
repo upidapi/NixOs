@@ -17,6 +17,9 @@ in {
 
     misc.vms = {
       enable = true;
+      # w11 = enableAnd {
+      #   isoName = "Win11_24H2_Eng_Debloated_x64.iso";
+      # };
       w11 = enableAnd {
         isoName = "Win11_24H2_Eng_Debloated_x64.iso";
       };

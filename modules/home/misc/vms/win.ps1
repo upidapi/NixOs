@@ -168,31 +168,6 @@ Set-ExecutionPolicy Unrestricted -Force
 
 install-winget
 
-irm 'https://community.chocolatey.org/install.ps1' | iex
-refresh-path
-
-
-# not needed use the auto resize vm instead
-Write-Host
-Write-Host "Setting display res"
-set-display-res
-
-Write-Host
-Write-Host "Running winutil"
-run-winutil
-
-Write-Host
-Write-Host "Activating windows and ms office"
-& ([ScriptBlock]::Create((irm https://get.activated.win))) /HWID /Ohook
-
-Write-Host
-Write-Host "Setting default browser"
-set-default-browser
-
-Write-Host
-Write-Host "Disabling startup apps"
-disable-startup-apps
-
 # apparently VIRTIO_WIN_GUEST_TOOLS installs this
 # Write-Host
 # Write-Host "Installing driver certs"
@@ -212,14 +187,51 @@ Write-Host
 Write-Host "Installing guest tools"
 E:\VIRTIO_WIN_GUEST_TOOLS.EXE -silent
 
-# install spice guest tools
-choco install spice-agent -y
 
-choco install winfsp -y # Idk if this is needed
-choco install qemu-guest-agent -y
+Write-Host
+Write-Host "Setup remote desktop"
+# enable remote desktop
+Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+# allow password less remote desktop
+Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Lsa' -Name "LimitBlankPasswordUse" -Value 0
+
+# apparently VIRTIO_WIN_GUEST_TOOLS installs this
+# # install spice guest tools
+# choco install spice-agent -y
+#
+# choco install winfsp -y # Idk if this is needed
+# choco install qemu-guest-agent -y
+
+
+irm 'https://community.chocolatey.org/install.ps1' | iex
+refresh-path
+
+# not needed use the auto resize vm instead
+Write-Host
+Write-Host "Setting display res"
+set-display-res
 
 Write-Host
 Write-Host "Setting up shared drives"
 setup-shared-drives
 
 # restart-computer
+
+Write-Host
+Write-Host "Running winutil"
+run-winutil
+
+Write-Host
+Write-Host "Activating windows and ms office"
+& ([ScriptBlock]::Create((irm https://get.activated.win))) /HWID /Ohook
+
+Write-Host
+Write-Host "Setting default browser"
+set-default-browser
+
+Write-Host
+Write-Host "Disabling startup apps"
+disable-startup-apps
+

@@ -167,3 +167,16 @@ for x = 0, 9 do
 		{ dont_inhibit = true }
 	)
 end
+
+-- this is not a bind, but it needs lua
+-- i think, tbh idk
+hl.window_rule({
+	name = "w11-rdp-fullscreen", -- optional name
+	match = { title = "FreeRDP.*" },
+	tile = true,
+	no_max_size = true,
+	-- -- keeps both Hyprland and the client out of fullscreen
+	fullscreen_state = "0 0",
+	sync_fullscreen = false,
+	-- suppress_event = "fullscreen maximize activate activatefocus fullscreenoutput x11configurerequest",
+})

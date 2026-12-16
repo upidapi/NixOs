@@ -7,27 +7,6 @@ function refresh-path {
 function run-winutil {
     # "WPFTweaksDiskCleanup",
     $winutilCfg = '[
-        "WPFInstallhelium",
-        "WPFInstallbitwarden",
-        "WPFInstallZenBrowser",
-        "WPFInstallvesktop",
-        "WPFInstallgit",
-        "WPFInstallgithubcli",
-        "WPFInstallneovim",
-        "WPFInstalluv",
-        "WPFInstallpython3",
-        "WPFInstallvscodium",
-        "WPFInstallsteam",
-        "WPFInstallepicgames",
-        "WPFInstallitch",
-        "WPFInstallprismlauncher",
-        "WPFInstallpowertoys",
-        "WPFInstallpowershell",
-        "WPFInstallobs",
-        "WPFInstallvlc",
-        "WPFInstallprotonvpn",
-        "WPFInstallmullvadvpn",
-        "WPFInstallventoy",
         "WPFTweaksActivity",
         "WPFTweaksConsumerFeatures",
         "WPFTweaksDisableExplorerAutoDiscovery",
@@ -149,24 +128,125 @@ function setup-shared-drives {
         -Description "Enables Windows virtual machines to access directories on the host that have been shared with them using virtiofs." `
         -StartupType Automatic `
         -DependsOn "WinFsp.Launcher"
+    
+    sc.exe config VirtioFsSvc start= auto depend= VirtioFsDrv
 
     Start-Service VirtioFsSvc
 }
 
+function disable-web-search {
+    $path1 = "HKCU:\Software\Policies\Microsoft\Windows\Explorer"
+    $path2 = "HKCU:\Software\Policies\Microsoft\Windows\Windows Search"
+
+    New-Item -Path $path1 -Force | Out-Null
+    New-Item -Path $path2 -Force | Out-Null
+
+    Set-ItemProperty -Path $path1 -Name "DisableSearchBoxSuggestions" -Type DWord -Value 1
+
+    Set-ItemProperty -Path $path2 -Name "DisableWebSearch" -Type DWord -Value 1
+    Set-ItemProperty -Path $path2 -Name "ConnectedSearchUseWeb" -Type DWord -Value 0
+
+    Write-Host "Windows web search disabled." -ForegroundColor Green
+
+    Stop-Process -Name explorer -Force
+}
+
 function install-winget {
     $progressPreference = 'silentlyContinue'
-    Write-Host "Installing WinGet PowerShell module from PSGallery..."
-    Install-PackageProvider -Name NuGet -Force | Out-Null
-    Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery | Out-Null
-    Write-Host "Using Repair-WinGetPackageManager cmdlet to bootstrap WinGet..."
-    Repair-WinGetPackageManager -AllUsers
-    Write-Host "Done."
+
+    Install-PackageProvider -Name NuGet -Force
+
+    Install-Module Microsoft.WinGet.Client -Force -Repository PSGallery
+
+    Import-Module Microsoft.WinGet.Client
+
+    Repair-WinGetPackageManager -Force -Latest -AllUsers
+}
+
+function install-scoop {
+    Write-Host "Installing Scoop"
+    # Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+    if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+        iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+    }
+
+    # 2. Scoop requires Git to add custom buckets
+    Write-Host "Ensuring git is installed..." -ForegroundColor Cyan
+    scoop install git
+
+    # 3. Add necessary buckets
+    $buckets = @("extras", "games", "nonportable")
+    foreach ($bucket in $buckets) {
+        Write-Host "Adding bucket: $bucket..." -ForegroundColor Cyan
+        scoop bucket add $bucket
+    }
+
+    # 4. Update buckets
+    scoop update
+}
+
+function install-choco {
+    irm 'https://community.chocolatey.org/install.ps1' | iex
+}
+
+function install-packages {
+    $scoopPackages = @(
+        "git",
+        "gh",
+        "neovim",
+        "uv",
+        "python",
+        "pwsh",
+        "ripgrep",
+        "fzf",
+
+        "helium",
+        "bitwarden",
+        "zen-browser",
+        "vesktop",
+        "vscodium",
+        "powertoys",
+        "obs-studio", 
+        "vlc",
+        "ventoy",         
+
+        "steam",           
+        "epic-games-launcher", 
+        "prismlauncher"
+    )
+
+    Write-Host "Installing scoop packages"
+    foreach ($app in $scoopPackages) {
+        Write-Host "Installing: $app"
+        scoop install $app
+    }
+
+    $wingetPackages = @(
+        "ItchIo.Itch",
+        "Proton.ProtonVPN",
+        "MullvadVPN.MullvadVPN"
+    )
+
+    Write-Host "Installing winget packages"
+    foreach ($app in $wingetPackages) {
+        Write-Host "Installing: $app"
+        
+        winget install --exact --id $app --accept-package-agreements --accept-source-agreements
+    }
+
+    $chocoPackages = @(
+    )
+
+    Write-Host "Installing choco packages"
+    foreach ($app in $chocoPackages) {
+        Write-Host "Installing: $app"
+        
+        choco install $app -y --no-progress
+    }
 }
 
 
 Set-ExecutionPolicy Unrestricted -Force
-
-install-winget
 
 # apparently VIRTIO_WIN_GUEST_TOOLS installs this
 # Write-Host
@@ -204,8 +284,12 @@ Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Lsa' -Name "Limit
 # choco install winfsp -y # Idk if this is needed
 # choco install qemu-guest-agent -y
 
+Write-Host
+Write-Host "Installing package managers"
+install-scoop
+install-winget
+install-choco
 
-irm 'https://community.chocolatey.org/install.ps1' | iex
 refresh-path
 
 # not needed use the auto resize vm instead
@@ -220,6 +304,10 @@ setup-shared-drives
 # restart-computer
 
 Write-Host
+Write-Host "Disabling web search"
+disable-web-search
+
+Write-Host
 Write-Host "Running winutil"
 run-winutil
 
@@ -228,10 +316,13 @@ Write-Host "Activating windows and ms office"
 & ([ScriptBlock]::Create((irm https://get.activated.win))) /HWID /Ohook
 
 Write-Host
+Write-Host "Installing packages"
+install-packages
+
+Write-Host
 Write-Host "Setting default browser"
 set-default-browser
 
 Write-Host
 Write-Host "Disabling startup apps"
 disable-startup-apps
-

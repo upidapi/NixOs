@@ -58,19 +58,14 @@
 }: let
   version = "9.2";
 
-  crack-js = requireFile {
-    name = "keygen.js";
-    # message = "ida92/kg_patch/keygen.js";
-    url = "https://auth.lol/ida/";
-    sha256 = "sha256-QecVht3DBSb/D/H20b6ZoYtFcg6dpKgqpFMmGl5IhPg=";
-  };
-
   ida-pro = requireFile {
-    name = "ida-pro_${lib.replaceStrings ["."] [""] version}_x64linux.run";
+    name = "ida92";
+    hashMode = "recursive";
     url = "https://auth.lol/ida/";
-    # sha256 = "sha256:1hzg2bdvzqsy6n0p7dr713749i8sc834hdsxldk2bhna851klady";
-    sha256 = "sha256-qt0PiulyuE+U8ql0g0q/FhnzvZM7O02CdfnFAAjQWuE=";
+    sha256 = "sha256-RipuxruLJ2bZyhUNhdHsDHQwXsoxi5dxafy/zv+mGvw=";
   };
+  ida-pro-run = "${ida-pro}/ida-pro_${lib.replaceStrings ["."] [""] version}_x64linux.run";
+  crack-js = "${ida-pro}/kg_patch/keygen.js";
 
   ebpf-processor = fetchFromGitHub {
     owner = "zandi";
@@ -98,7 +93,7 @@ in
 
     pname = "ida-pro";
     # version = "9.0.240807";
-    src = ida-pro;
+    src = ida-pro-run;
 
     icon = fetchurl {
       url = "https://web.archive.org/web/20221105181231if_/https://hex-rays.com/products/ida/news/8_1/images/icon_free.png";
